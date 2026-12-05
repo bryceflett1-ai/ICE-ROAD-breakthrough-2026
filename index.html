@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width,initial-scale=1,user-scalable=no">
+<title>WINTER RUN // Northern Haul</title>
+<style>
+*{
+ box-sizing:border-box;
+ user-select:none;
+ -webkit-user-select:none;
+ margin:0;padding:0;
+ font-family:monospace;
+}
+html,body{
+ background:#050a12;color:#f8fafc;
+ height:100vh;height:100dvh;
+ display:flex;flex-direction:column;
+ overflow:hidden;
+}
+header{
+ padding:10px 14px;background:#0b1524;
+ border-bottom:1px solid #1e293b;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+h1{font-size:15px;color:#38bdf8;font-weight:900}
+#rs{font-size:10px;color:#64748b}
+#pb{
+ background:#fbbf24;color:#000;
+ font-weight:900;font-size:11px;
+ padding:6px 10px;border-radius:6px;border:none;
+}
+#pb.on{background:#10b981;color:#022c22}
+.hud{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;padding:10px 14px;background:#08101c;
+}
+.st{
+ background:#0b1524;border:1px solid #1e293b;
+ border-radius:8px;padding:8px;text-align:center;
+}
+.sl{font-size:10px;color:#64748b}
+.sv{font-size:18px;font-weight:900;margin-top:2px}
+#pv{color:#fbbf24}#bv{color:#10b981}#dv{color:#38bdf8}
+#cw{position:relative;flex:1;width:100%;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#ov{
+ position:absolute;inset:0;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ background:rgba(5,10,18,.84);
+ text-align:center;padding:20px;
+ pointer-events:none;transition:opacity .2s;
+}
+#ov h2{font-size:22px;margin-bottom:8px}
+#ov p{font-size:13px;color:#cbd5e1;max-width:280px}
+.ct{
+ padding:12px 14px 16px;background:#0b1524;
+ border-top:1px solid #1e293b;
+ display:flex;flex-direction:column;gap:10px;
+}
+#gb{
+ width:100%;padding:22px;
+ font-size:18px;font-weight:900;
+ border-radius:12px;border:2px solid #38bdf8;
+ background:rgba(56,189,248,.2);color:#f8fafc;
+}
+#gb:active{background:#38bdf8;color:#04101d}
+.sa{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.bs{
+ padding:13px 10px;font-size:13px;
+ font-weight:800;border-radius:10px;border:none;
+}
+#bb{background:#10b981;color:#022c22}
+#bb:disabled{background:#1e293b;color:#475569}
+#sb{
+ background:#1e293b;color:#f8fafc;
+ border:1px solid #334155;
+}
+footer{
+ text-align:center;font-size:10px;
+ color:#64748b;padding-bottom:6px;background:#0b1524;
+}
+#pm{
+ position:fixed;inset:0;background:rgba(2,6,14,.92);
+ display:none;justify-content:center;
+ align-items:center;padding:20px;z-index:50;
+}
+.mc{
+ background:#0f172a;border:1px solid #334155;
+ border-radius:14px;padding:20px;
+ width:100%;max-width:340px;text-align:center;
+}
+.mc h3{color:#fbbf24;margin-bottom:8px}
+.mc p{font-size:13px;color:#cbd5e1;margin-bottom:14px}
+.pl{
+ display:block;background:#fbbf24;color:#000;
+ font-weight:900;text-decoration:none;
+ padding:12px;border-radius:8px;margin-bottom:12px;
+}
+.cr{display:flex;gap:6px;margin-bottom:12px}
+.cr input{
+ flex:1;padding:10px;border-radius:8px;
+ border:1px solid #334155;background:#020617;
+ color:#fff;text-align:center;text-transform:uppercase;
+}
+.cr button{
+ padding:10px 14px;border-radius:8px;
+ border:none;background:#38bdf8;color:#000;
+ font-weight:800;
+}
+#cm{
+ background:none;border:none;color:#64748b;
+ font-size:12px;text-decoration:underline;
+}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>WINTER RUN</h1>
+  <span id="rs">STANDARD RIG // 1-TAP DODGE</span>
+ </div>
+ <button id="pb">PRO RIG $5</button>
+</header>
+<div class="hud">
+ <div class="st">
+  <div class="sl">Haul Pot</div>
+  <div class="sv" id="pv">$0</div>
+ </div>
+ <div class="st">
+  <div class="sl">Best Bank</div>
+  <div class="sv" id="bv">$0</div>
+ </div>
+ <div class="st">
+  <div class="sl">Streak</div>
+  <div class="sv" id="dv">0</div>
+ </div>
+</div>
+<div id="cw">
+ <canvas id="g"></canvas>
+ <div id="ov">
+  <h2 id="mt">TAP TO START RUN</h2>
+  <p id="ms">Tap SWITCH LANE to dodge holes
+   and grab gold crates. Bank anytime!</p>
+ </div>
+</div>
+<div class="ct">
+ <button id="gb">TAP: SWITCH LANE</button>
+ <div class="sa">
+  <button id="bb" class="bs" disabled>
+   BANK HAUL ($0)
+  </button>
+  <button id="sb" class="bs">FLEX SCORE</button>
+ </div>
+</div>
+<footer>MADE BY BRYCE FLETT IN SANDY LAKE FN</footer>
+<div id="pm">
+ <div class="mc">
+  <h3>TURBO SLED PRO PACK</h3>
+  <p>2X Cash Payouts + Heavy Ice Bumper.</p>
+  <a class="pl" href="https://paypal.me"
+   target="_blank" rel="noopener">
+   GET UNLOCK CODE - $5 CAD</a>
+  <div class="cr">
+   <input id="ci" placeholder="ENTER CODE">
+   <button id="rb">UNLOCK</button>
+  </div>
+  <button id="cm">Back to Winter Run</button>
+ </div>
+</div>
+<script>
+(function(){
+var d=document,
+ c=d.getElementById('g'),
+ x=c.getContext('2d'),
+ gb=d.getElementById('gb'),
+ bb=d.getElementById('bb'),
+ sb=d.getElementById('sb'),
+ pv=d.getElementById('pv'),
+ bv=d.getElementById('bv'),
+ dv=d.getElementById('dv'),
+ ov=d.getElementById('ov'),
+ mt=d.getElementById('mt'),
+ ms=d.getElementById('ms'),
+ pb=d.getElementById('pb'),
+ pm=d.getElementById('pm'),
+ cm=d.getElementById('cm'),
+ rb=d.getElementById('rb'),
+ ci=d.getElementById('ci'),
+ rs=d.getElementById('rs'),
+ cw=d.getElementById('cw'),
+ ac=null;
+function ia(){
+ try{
+  if(!ac){
+   var A=window.AudioContext||window.webkitAudioContext;
+   if(A)ac=new A();
+  }
+  if(ac&&ac.state==='suspended')ac.resume();
+ }catch(e){}
+}
+function tn(f,t,du,v){
+ if(!ac)return;
+ try{
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type=t;o.frequency.value=f;
+  g.gain.setValueAtTime(v||0.09,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(
+   0.001,ac.currentTime+du);
+  o.connect(g);g.connect(ac.destination);
+  o.start();o.stop(ac.currentTime+du);
+ }catch(e){}
+}
+var CD="WINTER26",pro=false,best=0;
+try{
+ pro=localStorage.getItem('wr_p')==='1';
+ best=Number(localStorage.getItem('wr_b')||0);
+}catch(e){}
+function uu(){
+ if(pro){
+  pb.textContent="PRO ACTIVE";
+  pb.classList.add('on');
+  rs.textContent="TURBO SLED // 2X CASH ON";
+ }
+ bv.textContent="$"+best.toLocaleString();
+}
+uu();
+pb.onclick=function(){if(!pro)pm.style.display='flex';};
+cm.onclick=function(){pm.style.display='none';};
+rb.onclick=function(){
+ if(ci.value.trim().toUpperCase()===CD){
+  pro=true;
+  try{localStorage.setItem('wr_p','1');}catch(e){}
+  uu();pm.style.display='none';
+  tn(660,'triangle',0.3,0.15);
+ }else{
+  ci.value='';ci.placeholder='INVALID';
+  tn(140,'sawtooth',0.25,0.15);
+ }
+};
+var W=0,H=0;
+function rz(){
+ W=c.width=cw.clientWidth||window.innerWidth;
+ H=c.height=cw.clientHeight||320;
+}
+window.onresize=rz;rz();
+var st='IDLE',lane=0,pot=0,stk=0,spd=260,
+ items=[],spawnT=0,roadOff=0,sn=[];
+for(var i=0;i<35;i++){
+ sn.push({
+  x:Math.random()*400,y:Math.random()*800,
+  r:Math.random()*2+1,s:Math.random()*1.5+0.5
+ });
+}
+function startRun(){
+ lane=0;pot=0;stk=0;spd=270;
+ items=[];spawnT=0.4;
+ st='RUNNING';ov.style.opacity='0';
+ bb.disabled=false;
+ pv.textContent='$0';dv.textContent='0';
+ bb.textContent='BANK HAUL ($0)';
+}
+function tapAction(){
+ ia();
+ if(st!=='RUNNING'){
+  startRun();
+  tn(440,'sine',0.1,0.1);
+  return;
+ }
+ lane=lane===0?1:0;
+ tn(520,'triangle',0.07,0.08);
+}
+gb.onclick=tapAction;
+cw.onclick=tapAction;
+bb.onclick=function(){
+ if(st!=='RUNNING'||pot<=0)return;
+ var b=Math.floor(pot);
+ if(b>best){
+  best=b;
+  try{localStorage.setItem('wr_b',best);}catch(e){}
+  uu();
+ }
+ st='BANKED';bb.disabled=true;
+ mt.style.color='#10b981';
+ mt.textContent='BANKED $'+b.toLocaleString()+'!';
+ ms.textContent='Safe at depot. Tap to start new run.';
+ ov.style.opacity='1';
+ tn(580,'sine',0.15,0.12);
+ setTimeout(function(){tn(820,'sine',0.25,0.12);},110);
+};
+sb.onclick=function(){
+ var t='WINTER RUN // Best Bank: $'+best.toLocaleString()
+  +' - Play free: '+location.href;
+ if(navigator.share){
+  navigator.share({text:t}).catch(function(){});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(t);
+  sb.textContent='COPIED!';
+  setTimeout(function(){sb.textContent='FLEX SCORE';},1500);
+ }
+};
+var ls=performance.now();
+function lp(nw){
+ var dt=Math.min(0.05,(nw-ls)/1000);ls=nw;
+ for(var i=0;i<sn.length;i++){
+  var p=sn[i];
+  p.y+=p.s+(st==='RUNNING'?3:0.5);
+  p.x-=0.5;
+  if(p.y>H){p.y=-5;p.x=Math.random()*W;}
+  if(p.x<0)p.x=W;
+ }
+ if(st==='RUNNING'){
+  roadOff=(roadOff+spd*dt)%52;
+  spd=Math.min(540,spd+9*dt);
+  spawnT-=dt;
+  if(spawnT<=0){
+   var ln=Math.random()<0.5?0:1;
+   var tp=Math.random()<0.38?'GOLD':'HOLE';
+   items.push({ln:ln,tp:tp,y:-40,hit:false});
+   spawnT=Math.max(0.42,0.88-(spd-270)/500);
+  }
+  var ty=H-95;
+  for(var j=0;j<items.length;j++){
+   var it=items[j];
+   it.y+=spd*dt;
+   if(!it.hit&&it.ln===lane&&Math.abs(it.y-ty)<34){
+    it.hit=true;
+    if(it.tp==='GOLD'){
+     var mult=pro?2:1;
+     stk++;
+     pot+=(50+stk*15)*mult;
+     pv.textContent='$'+Math.floor(pot).toLocaleString();
+     dv.textContent=stk;
+     bb.textContent='BANK HAUL ($'
+      +Math.floor(pot).toLocaleString()+')';
+     tn(740,'sine',0.12,0.12);
+    }else{
+     st='CRASHED';bb.disabled=true;
+     mt.style.color='#f43f5e';
+     mt.textContent='FELL THROUGH ICE!';
+     ms.textContent='Lost $'+Math.floor(pot).toLocaleString()
+      +'. Tap to run again!';
+     ov.style.opacity='1';
+     tn(95,'sawtooth',0.4,0.2);
+    }
+   }
+  }
+  items=items.filter(function(it){return it.y<H+50;});
+ }
+ x.fillStyle='#061120';x.fillRect(0,0,W,H);
+ var rw=Math.min(240,W*0.68),rx=(W-rw)/2;
+ x.fillStyle='#0c223d';x.fillRect(rx,0,rw,H);
+ x.strokeStyle='#38bdf8';x.lineWidth=3;
+ x.beginPath();
+ x.moveTo(rx,0);x.lineTo(rx,H);
+ x.moveTo(rx+rw,0);x.lineTo(rx+rw,H);
+ x.stroke();
+ x.strokeStyle='rgba(148,163,184,0.35)';
+ x.setLineDash([24,28]);x.lineDashOffset=-roadOff;
+ x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);
+ x.stroke();x.setLineDash([]);
+ var l0x=rx+rw*0.25,l1x=rx+rw*0.75;
+ for(var k=0;k<items.length;k++){
+  var ob=items[k];
+  if(ob.hit&&ob.tp==='GOLD')continue;
+  var ox=ob.ln===0?l0x:l1x;
+  if(ob.tp==='HOLE'){
+   x.fillStyle='#020617';
+   x.beginPath();
+   x.arc(ox,ob.y,22,0,Math.PI*2);
+   x.fill();
+   x.strokeStyle='#f43f5e';x.lineWidth=2.5;
+   x.stroke();
+  }else{
+x.fillStyle='#fbbf24';
+x.fillRect(ox-15,ob.y-15,30,30);
+x.strokeStyle='#fef08a';x.lineWidth=2;
+x.strokeRect(ox-15,ob.y-15,30,30);
+}
+}
+var px=lane===0?l0x:l1x,py=H-95;
+x.fillStyle=pro?'#f59e0b':'#e2e8f0';
+x.fillRect(px-14,py-18,28,36);
+x.fillStyle=pro?'#b45309':'#38bdf8';
+x.fillRect(px-11,py-26,22,12);
+x.fillStyle='rgba(255,255,255,0.7)';
+for(var n=0;n<sn.length;n++){
+var q=sn[n];x.beginPath();
+x.arc(q.x,q.y,q.r,0,Math.PI*2);x.fill();
+}
+requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);
+})();
