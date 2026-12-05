@@ -3,49 +3,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>WINTER RUN</title>
+<title>WINTER RUN // PHONK EDITION</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0;font-family:monospace}
-body{background:#050a12;color:#fff;text-align:center;overflow:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0b1524}
-.hud{display:flex;justify-content:space-around;padding:8px;background:#08101c;font-size:15px;font-weight:900}
-canvas{display:block;margin:0 auto;background:#0c223d;border-left:3px solid #38bdf8;border-right:3px solid #38bdf8}
-.btn{width:92%;padding:18px;margin:8px auto;font-size:18px;font-weight:900;border-radius:10px;border:none;display:block}
-#go{background:#38bdf8;color:#000}
-#bk{background:#10b981;color:#000}
+body{background:#050a12;color:#fff;text-align:center;overflow:hidden;touch-action:manipulation}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0b1524;border-bottom:1px solid #1e293b}
+.top b{color:#38bdf8;font-size:15px}
+.pills{display:flex;gap:6px;align-items:center}
+.pill{padding:5px 8px;border-radius:6px;border:none;font-weight:900;font-size:11px}
+#snd{background:#1e293b;color:#38bdf8;border:1px solid #38bdf8}
+#pro{background:#fbbf24;color:#000}
+#pro.on{background:#10b981;color:#022c22}
+.hud{display:flex;justify-content:space-around;padding:8px;background:#08101c;font-size:13px;font-weight:900}
+canvas{display:block;margin:0 auto;background:#09192e;border-left:3px solid #38bdf8;border-right:3px solid #38bdf8}
+.btn{width:92%;padding:17px;margin:7px auto;font-size:17px;font-weight:900;border-radius:10px;border:none;display:block}
+#go{background:#38bdf8;color:#000;box-shadow:0 0 15px rgba(56,189,248,.35)}
+#go:active{transform:scale(.98);background:#7dd3fc}
+.row{display:flex;width:92%;margin:0 auto;gap:8px}
+#bk{flex:2;background:#10b981;color:#000;margin:0}
+#sh{flex:1;background:#1e293b;color:#fff;border:1px solid #334155;margin:0}
+.ft{font-size:9px;color:#64748b;margin-top:6px}
+#pm{position:fixed;inset:0;background:rgba(2,6,14,.92);display:none;justify-content:center;align-items:center;padding:18px;z-index:20}
+.mc{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:18px;width:100%;max-width:320px}
+.mc h3{color:#fbbf24;margin-bottom:6px}
+.mc p{font-size:12px;color:#cbd5e1;margin-bottom:12px}
+.pl{display:block;background:#fbbf24;color:#000;font-weight:900;text-decoration:none;padding:11px;border-radius:8px;margin-bottom:10px}
+.cr{display:flex;gap:6px;margin-bottom:10px}
+.cr input{flex:1;padding:9px;border-radius:6px;border:1px solid #334155;background:#020617;color:#fff;text-align:center;text-transform:uppercase}
+.cr button{padding:9px 12px;border-radius:6px;border:none;background:#38bdf8;color:#000;font-weight:900}
 </style>
 </head>
 <body>
-<div class="top"><b>WINTER RUN</b><span id="bs">BEST: $0</span></div>
-<div class="hud"><span id="pt" style="color:#fbbf24">POT: $0</span><span id="st" style="color:#38bdf8">STREAK: 0</span></div>
-<canvas id="c" width="260" height="320"></canvas>
+<div class="top">
+ <b>WINTER RUN</b>
+ <div class="pills">
+  <button class="pill" id="snd">BEAT: ON</button>
+  <button class="pill" id="pro">PRO $5</button>
+ </div>
+</div>
+<div class="hud">
+ <span id="pt" style="color:#fbbf24">POT: $0</span>
+ <span id="st" style="color:#38bdf8">x1 (0)</span>
+ <span id="bs" style="color:#10b981">BEST: $0</span>
+</div>
+<canvas id="c" width="260" height="310"></canvas>
 <button class="btn" id="go">TAP: START / SWITCH LANE</button>
-<button class="btn" id="bk">BANK HAUL ($0)</button>
+<div class="row">
+ <button class="btn" id="bk">BANK HAUL ($0)</button>
+ <button class="btn" id="sh">FLEX</button>
+</div>
+<div class="ft">MADE BY BRYCE FLETT // SANDY LAKE FN</div>
+<div id="pm">
+ <div class="mc">
+  <h3>TURBO PHONK RIG</h3>
+  <p>Gold 8x8 Truck + 2X Cash + 1-Hit Ice Shield every run.</p>
+  <a class="pl" href="https://paypal.me" target="_blank">GET UNLOCK CODE - $5 CAD</a>
+  <div class="cr"><input id="ci" placeholder="ENTER CODE"><button id="ub">UNLOCK</button></div>
+  <button class="pill" id="cm" style="background:#1e293b;color:#94a3b8">CLOSE</button>
+ </div>
+</div>
 <script>
-var c=document.getElementById('c'),x=c.getContext('2d'),go=document.getElementById('go'),bk=document.getElementById('bk'),pt=document.getElementById('pt'),st=document.getElementById('st'),bs=document.getElementById('bs');
-var run=0,lane=0,pot=0,stk=0,best=Number(localStorage.getItem('wr')||0),obs=[],tm=0;
-bs.textContent='BEST: $'+best;
-go.onclick=function(){if(!run){run=1;pot=0;stk=0;obs=[];}else{lane=1-lane;}};
-bk.onclick=function(){if(!run||pot<=0)return;if(pot>best){best=pot;localStorage.setItem('wr',best);bs.textContent='BEST: $'+best;}run=0;alert('BANKED $'+pot+'!');};
+var c=document.getElementById('c'),x=c.getContext('2d'),go=document.getElementById('go'),bk=document.getElementById('bk'),sh=document.getElementById('sh'),pt=document.getElementById('pt'),st=document.getElementById('st'),bs=document.getElementById('bs'),snd=document.getElementById('snd'),pro=document.getElementById('pro'),pm=document.getElementById('pm'),ci=document.getElementById('ci'),ub=document.getElementById('ub'),cm=document.getElementById('cm');
+var run=0,lane=0,pot=0,stk=0,best=Number(localStorage.getItem('wr')||0),isPro=localStorage.getItem('wrp')==='1',obs=[],tm=0,dash=0,shk=0,shield=0,msg='TAP START TO FLOOR IT';
+var snow=[];for(var s=0;s<28;s++)snow.push({x:Math.random()*260,y:Math.random()*310,r:1+Math.random()*2});
+function upPro(){if(isPro){pro.textContent='PRO ON';pro.classList.add('on');}bs.textContent='BEST: $'+best;}upPro();
+pro.onclick=function(){if(!isPro)pm.style.display='flex';};cm.onclick=function(){pm.style.display='none';};
+ub.onclick=function(){if(ci.value.trim().toUpperCase()==='DRIFT26'){isPro=1;localStorage.setItem('wrp','1');upPro();pm.style.display='none';sfx(880,.2);}else{ci.value='';ci.placeholder='BAD CODE';sfx(120,.2);}};
+var ac=null,mute=0,step=0,bt=0;
+function initA(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==='suspended')ac.resume();}
+snd.onclick=function(){initA();mute=1-mute;snd.textContent=mute?'BEAT: OFF':'BEAT: ON';};
+function sfx(f,d,tp){if(mute||!ac)return;var o=ac.createOscillator(),g=ac.createGain();o.type=tp||'triangle';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(40,ac.currentTime+d);g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}
+function playBeat(){
+ if(mute||!ac||!run)return;
+ var mel=[523,0,523,622,523,0,784,698,523,0,622,523,466,0,392,466];
+ var bass=[65,65,0,65,77,77,0,77,58,58,0,58,65,65,77,58];
+ if(step%4===0)sfx(115,.14,'sine');
+ if(step%4===2)sfx(260,.07,'square');
+ if(bass[step])sfx(bass[step],.16,'sawtooth');
+ if(mel[step])sfx(mel[step],.11,'triangle');
+ step=(step+1)%16;
+}
+go.onclick=function(){
+ initA();
+ if(!run){run=1;pot=0;stk=0;obs=[];tm=0;shield=isPro?1:0;sfx(440,.1);}
+ else{lane=1-lane;sfx(620,.06,'sine');}
+};
+bk.onclick=function(){
+ if(!run||pot<=0)return;
+ if(pot>best){best=pot;localStorage.setItem('wr',best);upPro();}
+ run=0;msg='BANKED $'+pot+'!';sfx(880,.25,'sine');
+};
+sh.onclick=function(){
+ var t='WINTER RUN PHONK // Best Bank: $'+best+' - Play: '+location.href;
+ if(navigator.share)navigator.share({text:t}).catch(function(){});
+ else if(navigator.clipboard){navigator.clipboard.writeText(t);sh.textContent='COPIED';setTimeout(function(){sh.textContent='FLEX';},1200);}
+};
 setInterval(function(){
-x.clearRect(0,0,260,320);
-x.fillStyle='#1e293b';x.fillRect(128,0,4,320);
-if(run){
-if(++tm>32){tm=0;obs.push({l:Math.random()<.5?0:1,g:Math.random()<.4,y:-20});}
-for(var i=obs.length-1;i>=0;i--){
-var o=obs[i];o.y+=5+stk*.2;
-var ox=o.l?195:65;
-x.fillStyle=o.g?'#fbbf24':'#f43f5e';
-x.fillRect(ox-18,o.y-18,36,36);
-if(o.l===lane&&o.y>235&&o.y<285){
-if(o.g){stk++;pot+=50*stk;obs.splice(i,1);}
-else{run=0;alert('CRASHED! Lost $'+pot);}
-}else if(o.y>340)obs.splice(i,1);
-}
-}
-var px=lane?195:65;
-x.fillStyle='#38bdf8';x.fillRect(px-16,245,32,36);
-pt.textContent='POT: $'+pot;st.textContent='STREAK: '+stk;bk.textContent='BANK HAUL ($'+pot+')';
+ var spd=Math.min(13.5,5.2+stk*0.35);
+ var gap=Math.max(13,Math.floor(30-stk*0.75));
+ if(run&&++bt>=Math.max(3,Math.floor(6-stk*0.12))){bt=0;playBeat();}
+ x.save();
+ if(shk>0){x.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);shk--;}
+ x.clearRect(0,0,260,310);
+ dash=(dash+(run?spd:1))%40;
+ x.fillStyle='#1e293b';
+ for(var d=-40;d<320;d+=40)x.fillRect(128,d+dash,4,22);
+ if(run){
+  if(++tm>gap){tm=0;obs.push({l:Math.random()<.5?0:1,g:Math.random()<.42,y:-20});}
+  for(var i=obs.length-1;i>=0;i--){
+   var o=obs[i];o.y+=spd;
+   var ox=o.l?195:65;
+   if(o.g){
+    x.fillStyle='#fbbf24';x.fillRect(ox-16,o.y-16,32,32);
+    x.strokeStyle='#fef08a';x.lineWidth=2;x.strokeRect(ox-16,o.y-16,32,32);
+   }else{
+    x.fillStyle='#020617';x.beginPath();x.arc(ox,o.y,19,0,Math.PI*2);x.fill();
+    x.strokeStyle='#f43f5e';x.lineWidth=3;x.stroke();
+   }
+   if(o.l===lane&&o.y>228&&o.y<278){
+    if(o.g){
+     stk++;var mult=Math.min(8,1+Math.floor(stk/3))*(isPro?2:1);
+     pot+=50*mult;obs.splice(i,1);sfx(980,.1,'sine');
+    }else if(shield>0){
+     shield=0;shk=8;obs.splice(i,1);sfx(180,.2,'sawtooth');
+    }else{
+     run=0;shk=12;msg='CRASHED! LOST $'+pot;sfx(90,.35,'sawtooth');
+    }
+   }else if(o.y>330)obs.splice(i,1);
+  }
+ }
+ var px=lane?195:65;
+ var hg=x.createLinearGradient(px,235,px,130);
+ hg.addColorStop(0,'rgba(186,230,253,.35)');hg.addColorStop(1,'rgba(186,230,253,0)');
+ x.fillStyle=hg;x.beginPath();x.moveTo(px-12,235);x.lineTo(px-42,130);x.lineTo(px+42,130);x.lineTo(px+12,235);x.fill();
+ x.fillStyle=isPro?'#fbbf24':'#e2e8f0';x.fillRect(px-15,244,30,36);
+ x.fillStyle=isPro?'#b45309':'#38bdf8';x.fillRect(px-12,232,24,14);
+ if(shield>0){x.strokeStyle='#10b981';x.lineWidth=2;x.strokeRect(px-19,228,38,56);}
+ x.fillStyle='rgba(255,255,255,.65)';
+ for(var n=0;n<snow.length;n++){
+  var q=snow[n];q.y+=(run?spd*.6:1);q.x-=.4;
+  if(q.y>310){q.y=0;q.x=Math.random()*260;}if(q.x<0)q.x=260;
+  x.fillRect(q.x,q.y,q.r,q.r);
+ }
+ if(!run){
+  x.fillStyle='rgba(5,10,18,.78)';x.fillRect(0,115,260,75);
+  x.fillStyle='#fff';x.font='bold 15px monospace';x.textAlign='center';
+  x.fillText(msg,130,150);
+  x.fillStyle='#38bdf8';x.font='11px monospace';
+  x.fillText('TAP BLUE BUTTON TO RUN',130,170);
+ }
+ x.restore();
+ var curM=Math.min(8,1+Math.floor(stk/3))*(isPro?2:1);
+ pt.textContent='POT: $'+pot;st.textContent='x'+curM+' ('+stk+')';bk.textContent='BANK HAUL ($'+pot+')';
 },30);
 </script>
 </body>
