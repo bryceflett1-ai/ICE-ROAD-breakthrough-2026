@@ -44,7 +44,7 @@ h1{font-size:15px;color:#38bdf8;font-weight:900}
 .sl{font-size:10px;color:#64748b}
 .sv{font-size:18px;font-weight:900;margin-top:2px}
 #pv{color:#fbbf24}#bv{color:#10b981}#dv{color:#38bdf8}
-#cw{position:relative;flex:1;width:100%;overflow:hidden}
+#cw{position:relative;flex:1;min-height:260px;width:100%;overflow:hidden}
 canvas{display:block;width:100%;height:100%}
 #ov{
  position:absolute;inset:0;
@@ -244,7 +244,7 @@ rb.onclick=function(){
 var W=0,H=0;
 function rz(){
  W=c.width=cw.clientWidth||window.innerWidth;
- H=c.height=cw.clientHeight||320;
+ H=c.height=Math.max(260,window.innerHeight-280);
 }
 window.onresize=rz;rz();
 var st='IDLE',lane=0,pot=0,stk=0,spd=260,
